@@ -2,13 +2,13 @@ import { initializeApp } from "firebase/app";
 import { getDatabase } from "firebase/database";
 
 const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
-  databaseURL: import.meta.env.VITE_FIREBASE_DATABASE_URL,
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
-  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+  apiKey: "AIzaSyBUGUueS1dr7nOdO4VBYFhDRucrk2w21Ss",
+  authDomain: "growtrees-af1d2.firebaseapp.com",
+  databaseURL: "https://growtrees-af1d2-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "growtrees-af1d2",
+  storageBucket: "growtrees-af1d2.firebasestorage.app",
+  messagingSenderId: "118538500989",
+  appId: "1:118538500989:web:0c4c51b556bd1d8aa36a14",
 };
 
 export const firebaseReady = Object.values(firebaseConfig).every(Boolean);
