@@ -1120,6 +1120,19 @@ const ViewLeaf = React.memo(function ViewLeaf({ leaf: leafItem, isHighlighted, v
 });
 
 
+const TEST_FIRST_NAMES = [
+  "Aarav", "Ananya", "Rohan", "Priya", "Kabir", "Meera", "Vivaan", "Diya",
+  "Arjun", "Isha", "Aditya", "Sanya", "Vikram", "Neha", "Siddharth", "Kavya",
+  "Rahul", "Pooja", "Karan", "Riya", "Dev", "Tara", "Nikhil", "Sneha",
+  "Liam", "Emma", "Noah", "Olivia", "Maya", "Lucas", "Aria", "Ethan",
+];
+
+const TEST_LAST_NAMES = [
+  "Sharma", "Verma", "Patel", "Mehta", "Nair", "Iyer", "Rao", "Gupta",
+  "Singh", "Kapoor", "Joshi", "Desai", "Kulkarni", "Bhat", "Das", "Sen",
+  "Malhotra", "Khanna", "Bansal", "Chopra", "Menon", "Reddy", "Bose", "Roy",
+];
+
 function AdminPage() {
   const { leaves, status } = useLeaves();
   const shapePoints = useCanopyShape();
@@ -1128,6 +1141,7 @@ function AdminPage() {
   const showSettings = useShowSettings();
   const [busyId, setBusyId] = useState("");
   const [message, setMessage] = useState("");
+  const [testCount, setTestCount] = useState(10);
   const [draftVisualSettings, setDraftVisualSettings] = useState(DEFAULT_VISUAL_SETTINGS);
   const [draftAppSettings, setDraftAppSettings] = useState(DEFAULT_APP_SETTINGS);
   const [draftShowSettings, setDraftShowSettings] = useState(DEFAULT_SHOW_SETTINGS);
@@ -1217,6 +1231,37 @@ function AdminPage() {
       setMessage("Shape reset to default.");
     } catch {
       setMessage("Could not reset shape. Check database rules.");
+    } finally {
+      setBusyId("");
+    }
+  }
+
+  async function generateRandomNames() {
+    if (!firebaseReady) return;
+    const count = Math.max(1, Math.min(100, Number(testCount) || 10));
+    setBusyId("generate-test");
+    setMessage("");
+
+    try {
+      const updates = {};
+      for (let i = 0; i < count; i += 1) {
+        const first = TEST_FIRST_NAMES[Math.floor(Math.random() * TEST_FIRST_NAMES.length)];
+        const last = TEST_LAST_NAMES[Math.floor(Math.random() * TEST_LAST_NAMES.length)];
+        const randomName = `${first} ${last}`.slice(0, 20);
+        const placement = createLeafPlacement(randomName, leaves.length + i);
+        const leafKey = push(ref(db, "leaves")).key;
+        updates[`leaves/${leafKey}`] = {
+          name: randomName,
+          phone: "",
+          consent: false,
+          createdAt: serverTimestamp(),
+          ...placement,
+        };
+      }
+      await update(ref(db), updates);
+      setMessage(`Added ${count} random test ${count === 1 ? "name" : "names"}.`);
+    } catch {
+      setMessage("Could not add test names. Check database rules.");
     } finally {
       setBusyId("");
     }
@@ -1353,7 +1398,27 @@ function AdminPage() {
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center overflow-hidden rounded-md border border-[#00a99d] bg-white">
+              <input
+                type="number"
+                min={1}
+                max={100}
+                value={testCount}
+                onChange={(e) => setTestCount(e.target.value)}
+                aria-label="Number of random test names"
+                className="w-16 px-2.5 py-2 text-center text-sm font-black text-[#173b27] outline-none"
+              />
+              <button
+                type="button"
+                onClick={generateRandomNames}
+                disabled={busyId === "generate-test"}
+                className="admin-button rounded-none bg-[#00a99d] text-white hover:bg-[#008f85]"
+              >
+                <Sparkles size={18} />
+                {busyId === "generate-test" ? "Adding..." : "Add Test Names"}
+              </button>
+            </div>
             <button
               type="button"
               onClick={rearrangeLeaves}
